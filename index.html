@@ -5,17 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>For Hindu - By Niel Guru</title>
-    <!-- Tailwind CSS for Design -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- React and Babel for Logic -->
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
     </style>
 </head>
 <body>
@@ -23,10 +21,15 @@
 
     <script type="text/babel">
         const { useState, useEffect, useMemo } = React;
-        // Icon Components mapping for CDN
+
+        // Simple wrapper for Lucide icons in a CDN environment
         const Icon = ({ name, size = 24, className = "" }) => {
-            useEffect(() => { lucide.createIcons(); }, [name]);
-            return <i data-lucide={name} style={{ width: size, height: size }} className={className}></i>;
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} className={className} style={{ width: size, height: size }}></i>;
         };
 
         const App = () => {
@@ -35,8 +38,8 @@
             const [selectedYear, setSelectedYear] = useState(2026);
             const [showLogicModal, setShowLogicModal] = useState(false);
 
+            // --- DATA: CALENDAR & FESTIVALS ---
             const years = Array.from({ length: 2100 - 1800 }, (_, i) => 1800 + i);
-
             const festivalData = {
                 2024: { holi: "Mar 25", ramNavami: "Apr 17", janmashtami: "Aug 26", diwali: "Oct 31" },
                 2025: { holi: "Mar 14", ramNavami: "Apr 06", janmashtami: "Aug 15", diwali: "Oct 21" },
@@ -54,149 +57,205 @@
                 const base = festivalData[year] || { holi: "Tithi Logic", ramNavami: "Tithi Logic", janmashtami: "Tithi Logic", diwali: "Tithi Logic" };
                 return [
                     { name: "Makar Sankranti", date: sankrantiDate, desc: "Solar transition into Capricorn.", icon: "sun" },
-                    { name: "Holi", date: base.holi, desc: "Phalguna Purnima: Victory of good.", icon: "palette" },
-                    { name: "Ram Navami", date: base.ramNavami, desc: "Chaitra Navami: Lord Rama's birth.", icon: "award" },
-                    { name: "Janmashtami", date: base.janmashtami, desc: "Krishna Paksha Ashtami.", icon: "music" },
+                    { name: "Holi", date: base.holi, desc: "Phalguna Purnima: Victory of good over evil.", icon: "palette" },
+                    { name: "Ram Navami", date: base.ramNavami, desc: "Chaitra Shukla Navami: Birth of Rama.", icon: "award" },
+                    { name: "Janmashtami", date: base.janmashtami, desc: "Shravana Krishna Ashtami: Birth of Krishna.", icon: "music" },
                     { name: "Diwali", date: base.diwali, desc: "Kartika Amavasya: Festival of Lights.", icon: "sparkles" },
                 ];
             };
 
+            // --- DATA: LEARN SECTION ---
             const swar = [
                 { h: "अ", p: "a", e: "Apple" }, { h: "आ", p: "aa", e: "After" }, { h: "इ", p: "i", e: "It" }, { h: "ई", p: "ee", e: "Eat" },
                 { h: "उ", p: "u", e: "Put" }, { h: "ऊ", p: "oo", e: "Moon" }, { h: "ऋ", p: "ri", e: "Rishi" }, { h: "ए", p: "e", e: "Egg" },
                 { h: "ऐ", p: "ai", e: "Aisle" }, { h: "ओ", p: "o", e: "Old" }, { h: "औ", p: "au", e: "Owl" }, { h: "अं", p: "ang", e: "Uncle" }, { h: "अः", p: "ah", e: "Ah!" }
             ];
 
-            const vyanjan = ["क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ", "ञ", "ट", "ठ", "ड", "ढ", "ण", "त", "थ", "द", "ध", "न", "प", "फ", "ब", "भ", "म", "य", "र", "ल", "व", "श", "ष", "स", "ह", "क्ष", "त्र", "ज्ञ"];
+            const vyanjanRows = [
+                { label: "K-Group", chars: ["क", "ख", "ग", "घ", "ङ"] },
+                { label: "CH-Group", chars: ["च", "छ", "ज", "झ", "ञ"] },
+                { label: "T-Group", chars: ["ट", "ठ", "ड", "ढ", "ण"] },
+                { label: "TH-Group", chars: ["त", "थ", "द", "ध", "न"] },
+                { label: "P-Group", chars: ["प", "फ", "ब", "भ", "म"] },
+                { label: "Semi-Vowels", chars: ["य", "र", "ल", "व"] },
+                { label: "Sibilants", chars: ["श", "ष", "स", "ह"] },
+                { label: "Compound", chars: ["क्ष", "त्र", "ज्ञ"] }
+            ];
 
-            const matras = [{ m: "ा", n: "Aa-kaar" }, { m: "ि", n: "I-kaar" }, { m: "ी", n: "Ee-kaar" }, { m: "ु", n: "U-kaar" }, { m: "ू", n: "Oo-kaar" }, { m: "े", n: "E-kaar" }, { m: "ै", n: "Ai-kaar" }, { m: "ो", n: "O-kaar" }, { m: "ौ", n: "Au-kaar" }];
-
-            const rashis = [
-                { rashi: "Mesha (मेष)", zodiac: "Aries", initials: ["A", "L", "E"], traits: ["Brave", "Leader"] },
-                { rashi: "Vrishabha (वृषभ)", zodiac: "Taurus", initials: ["I", "U", "V"], traits: ["Patient", "Strong"] },
-                { rashi: "Mithuna (मिथुन)", zodiac: "Gemini", initials: ["K", "G", "Ch"], traits: ["Curious", "Smart"] },
-                { rashi: "Karka (कर्क)", zodiac: "Cancer", initials: ["H", "D"], traits: ["Caring", "Kind"] },
-                { rashi: "Simha (सिंह)", zodiac: "Leo", initials: ["M", "T"], traits: ["Confident", "Proud"] },
-                { rashi: "Kanya (कन्या)", zodiac: "Virgo", initials: ["P", "Sh", "N"], traits: ["Smart", "Helpful"] },
-                { rashi: "Tula (तुला)", zodiac: "Libra", initials: ["R", "T"], traits: ["Fair", "Friendly"] },
-                { rashi: "Vrishchika (वृश्चिक)", zodiac: "Scorpio", initials: ["N", "Y"], traits: ["Focused", "Brave"] },
-                { rashi: "Dhanu (धनु)", zodiac: "Sagittarius", initials: ["Bh", "Dh", "Ph"], traits: ["Wild", "Cheerful"] },
-                { rashi: "Makara (मकर)", zodiac: "Capricorn", initials: ["Kh", "J"], traits: ["Wise", "Stable"] },
-                { rashi: "Kumbha (कुंभ)", zodiac: "Aquarius", initials: ["G", "S", "Sh"], traits: ["Unique", "Inventive"] },
-                { rashi: "Meena (मीन)", zodiac: "Pisces", initials: ["D", "Ch", "Th"], traits: ["Dreamy", "Kind"] },
+            const matras = [
+                { m: "ा", n: "Aa-kaar", ex: "का" }, { m: "ि", n: "I-kaar", ex: "कि" }, { m: "ी", n: "Ee-kaar", ex: "की" },
+                { m: "ु", n: "U-kaar", ex: "कु" }, { m: "ू", n: "Oo-kaar", ex: "कू" }, { m: "े", n: "E-kaar", ex: "के" },
+                { m: "ै", n: "Ai-kaar", ex: "कै" }, { m: "ो", n: "O-kaar", ex: "को" }, { m: "ौ", n: "Au-kaar", ex: "कौ" },
             ];
 
             const getDevanagariNum = (n) => n.toString().split('').map(d => ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'][parseInt(d)]).join('');
 
+            const rashis = [
+                { rashi: "Mesha (मेष)", zodiac: "Aries", initials: ["A", "L", "E"], traits: ["Brave", "Energetic", "Leader"] },
+                { rashi: "Vrishabha (वृषभ)", zodiac: "Taurus", initials: ["I", "U", "V"], traits: ["Patient", "Strong", "Loyal"] },
+                { rashi: "Mithuna (मिथुन)", zodiac: "Gemini", initials: ["K", "G", "Ch"], traits: ["Curious", "Smart", "Social"] },
+                { rashi: "Karka (कर्क)", zodiac: "Cancer", initials: ["H", "D"], traits: ["Caring", "Creative", "Kind"] },
+                { rashi: "Simha (सिंह)", zodiac: "Leo", initials: ["M", "T"], traits: ["Confident", "Kind", "Proud"] },
+                { rashi: "Kanya (कन्या)", zodiac: "Virgo", initials: ["P", "Sh", "N"], traits: ["Smart", "Neat", "Helpful"] },
+                { rashi: "Tula (तुला)", zodiac: "Libra", initials: ["R", "T"], traits: ["Fair", "Friendly", "Artistic"] },
+                { rashi: "Vrishchika (वृश्चिक)", zodiac: "Scorpio", initials: ["N", "Y"], traits: ["Focused", "Brave", "Deep"] },
+                { rashi: "Dhanu (धनु)", zodiac: "Sagittarius", initials: ["Bh", "Dh", "Ph"], traits: ["Wild", "Honest", "Cheerful"] },
+                { rashi: "Makara (मकर)", zodiac: "Capricorn", initials: ["Kh", "J"], traits: ["Wise", "Patient", "Stable"] },
+                { rashi: "Kumbha (कुंभ)", zodiac: "Aquarius", initials: ["G", "S", "Sh"], traits: ["Unique", "Altruistic", "Inventive"] },
+                { rashi: "Meena (मीन)", zodiac: "Pisces", initials: ["D", "Ch", "Th"], traits: ["Dreamy", "Kind", "Intuitive"] },
+            ];
+
             return (
-                <div className="min-h-screen bg-[#FFFBF7] text-stone-900 pb-24 md:pb-10">
+                <div className="min-h-screen bg-[#FFFBF7] text-stone-900 selection:bg-orange-100 pb-24 lg:pb-0">
+                    
+                    {/* --- HEADER --- */}
                     <header className="sticky top-0 z-[60] bg-[#FF9933] text-white p-4 shadow-xl border-b-4 border-[#D4AF37] flex justify-between items-center">
                         <div className="flex items-center gap-3">
-                            <div className="bg-white p-1.5 rounded-2xl rotate-3 shadow-inner"><Icon name="sun" className="text-[#FF9933]" /></div>
+                            <div className="bg-white p-1.5 rounded-2xl shadow-inner rotate-3">
+                                <Icon name="sun" className="text-[#FF9933]" />
+                            </div>
                             <div>
-                                <h1 className="text-xl font-black tracking-tighter leading-none uppercase">For Hindu</h1>
-                                <p className="text-[9px] font-bold opacity-80 tracking-widest">BY NIEL GURU</p>
+                                <h1 className="text-xl font-black tracking-tighter leading-none">FOR HINDU</h1>
+                                <p className="text-[9px] uppercase tracking-[0.2em] font-bold opacity-80">Heritage Gateway</p>
                             </div>
                         </div>
                         <nav className="hidden lg:flex gap-2">
-                            {['calendar', 'festivals', 'zodiac', 'timeline', 'alphabet'].map(t => (
-                                <button key={t} onClick={() => setActiveTab(t)} className={`px-4 py-2 rounded-xl text-sm font-black capitalize ${activeTab === t ? 'bg-white text-[#FF9933]' : 'hover:bg-orange-400'}`}>{t}</button>
+                            {['calendar', 'festivals', 'zodiac', 'timeline', 'alphabet'].map(tab => (
+                                <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 rounded-xl text-sm font-black capitalize transition-all ${activeTab === tab ? 'bg-white text-[#FF9933] shadow-md scale-105' : 'hover:bg-orange-400'}`}>{tab}</button>
                             ))}
                         </nav>
                     </header>
 
-                    <main className="max-w-4xl mx-auto p-4 md:p-10 space-y-10">
+                    <main className="max-w-5xl mx-auto p-4 md:p-10 space-y-12">
+                        {/* CALENDAR BRIDGE */}
                         {activeTab === 'calendar' && (
-                            <div className="bg-white rounded-[2.5rem] p-8 shadow-xl border border-orange-50">
-                                <h2 className="text-3xl font-black text-[#FF9933] mb-6 flex items-center gap-3"><Icon name="calendar" /> The Lunar Bridge</h2>
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                    {["Chaitra", "Vaisakha", "Jyaistha", "Ashadha", "Shravana", "Bhadra", "Ashvin", "Kartika"].map((m, i) => (
-                                        <div key={i} className="p-4 rounded-3xl bg-orange-50 border border-orange-100 text-center">
-                                            <div className="text-lg font-black">{m}</div>
-                                            <div className="text-[10px] text-orange-400 font-bold">LUNAR MONTH</div>
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="mt-8 p-6 bg-stone-900 text-white rounded-[2rem]">
-                                    <h3 className="font-bold text-orange-400 mb-2 italic">Did you know?</h3>
-                                    <p className="text-sm opacity-80">Hindu months follow the Moon's phases, which is why festivals change dates in the English calendar!</p>
+                            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                <div className="bg-white rounded-[2.5rem] p-8 shadow-2xl border border-orange-50 overflow-hidden relative">
+                                    <Icon name="moon" className="absolute -right-10 -top-10 opacity-5 w-48 h-48" />
+                                    <h2 className="text-3xl font-black text-[#FF9933] mb-8 flex items-center gap-3"><Icon name="calendar" /> The Lunar Bridge</h2>
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                        {["Chaitra", "Vaisakha", "Jyaistha", "Ashadha", "Shravana", "Bhadra", "Ashvin", "Kartika"].map((m, i) => (
+                                            <div key={i} className="p-5 rounded-3xl bg-orange-50 border border-orange-100 text-center hover:scale-105 transition-transform">
+                                                <span className="text-xl font-black text-stone-800">{m}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="mt-10 p-8 bg-[#1A1A1A] rounded-[2.5rem] text-white relative">
+                                        <h3 className="text-xl font-black text-orange-400 mb-4 flex items-center gap-2"><Icon name="sparkles" size={20} /> What is Adhik Maas?</h3>
+                                        <p className="text-sm leading-relaxed opacity-80">Every 32 months, an extra month is added to the Hindu calendar to align the lunar year with the solar seasons. It's often called Purushottam Maas—the Hindu "Leap Year"!</p>
+                                    </div>
                                 </div>
                             </div>
                         )}
 
+                        {/* FESTIVALS */}
                         {activeTab === 'festivals' && (
-                            <div className="bg-white rounded-[2.5rem] p-8 shadow-xl border border-orange-50">
-                                <div className="flex justify-between items-center mb-8">
-                                    <h2 className="text-3xl font-black text-[#FF9933]">Festival Tracker</h2>
-                                    <select value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)} className="bg-stone-100 p-3 rounded-xl font-bold">
-                                        {years.map(y => <option key={y} value={y}>{y}</option>)}
-                                    </select>
-                                </div>
-                                <div className="space-y-4">
-                                    {getFestivalsForYear(selectedYear).map((f, i) => (
-                                        <div key={i} className="flex items-center gap-4 p-5 bg-stone-50 rounded-3xl border border-stone-100">
-                                            <div className="text-3xl"><Icon name={f.icon} className="text-[#FF9933]" /></div>
-                                            <div className="flex-1">
-                                                <div className="flex justify-between font-black"><span>{f.name}</span><span className="text-orange-500">{f.date}</span></div>
-                                                <p className="text-xs text-stone-400">{f.desc}</p>
+                            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                <div className="bg-white rounded-[2.5rem] p-8 shadow-2xl border border-orange-50">
+                                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
+                                        <div><h2 className="text-3xl font-black text-[#FF9933]">Festival Tracker</h2><p className="text-[10px] font-black uppercase text-stone-400 tracking-widest">1800 - 2099</p></div>
+                                        <select value={selectedYear} onChange={(e) => setSelectedYear(parseInt(e.target.value))} className="bg-stone-100 border-2 border-stone-200 rounded-2xl px-6 py-3 font-black text-stone-800 focus:outline-none focus:border-[#FF9933]">
+                                            {years.map(y => <option key={y} value={y}>{y}</option>)}
+                                        </select>
+                                    </div>
+                                    <div className="grid gap-4">
+                                        {getFestivalsForYear(selectedYear).map((f, i) => (
+                                            <div key={i} className="flex items-center gap-6 p-6 rounded-[2rem] bg-stone-50 border border-stone-100 hover:bg-white hover:shadow-xl transition-all group">
+                                                <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-sm group-hover:rotate-12 transition-transform"><Icon name={f.icon} className="text-[#FF9933]" size={32} /></div>
+                                                <div className="flex-1"><div className="flex justify-between items-center mb-1"><h3 className="text-xl font-black text-stone-800">{f.name}</h3><span className="px-4 py-1.5 rounded-2xl bg-orange-100 text-[#FF9933] text-xs font-black">{f.date}</span></div><p className="text-xs text-stone-400 font-bold">{f.desc}</p></div>
                                             </div>
-                                        </div>
-                                    ))}
+                                        ))}
+                                    </div>
+                                    <button onClick={() => setShowLogicModal(true)} className="mt-8 w-full py-4 border-2 border-dashed border-stone-200 rounded-2xl text-stone-400 font-black text-sm hover:border-[#FF9933] hover:text-[#FF9933] transition-all">Click to learn why dates move every year</button>
                                 </div>
                             </div>
                         )}
 
+                        {/* RASHI */}
                         {activeTab === 'zodiac' && (
-                            <div className="bg-white rounded-[2.5rem] p-8 shadow-xl border border-orange-100">
-                                <h2 className="text-3xl font-black text-[#FF9933] mb-6">Rashi Finder</h2>
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                    {rashis.map((r, i) => (
-                                        <button key={i} onClick={() => setSelectedRashi(r)} className="p-5 bg-stone-50 rounded-3xl text-left hover:border-[#FF9933] border-2 border-transparent transition-all">
-                                            <div className="text-[9px] font-bold text-orange-400 mb-1">{r.initials.join(', ')}</div>
-                                            <div className="font-black text-stone-800">{r.rashi.split(' ')[0]}</div>
-                                        </button>
+                            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                <div className="bg-white rounded-[2.5rem] p-8 shadow-2xl border border-orange-50">
+                                    <h2 className="text-3xl font-black text-[#FF9933] mb-8 flex items-center gap-3"><Icon name="stars" /> Rashi Finder</h2>
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                        {rashis.map((r, i) => (
+                                            <button key={i} onClick={() => setSelectedRashi(r)} className="p-6 rounded-[2rem] border-2 border-stone-50 bg-stone-50/50 hover:border-[#D4AF37] hover:bg-white hover:shadow-xl transition-all text-left group">
+                                                <div className="flex flex-wrap gap-1 mb-3">{r.initials.map(init => <span key={init} className="px-2 py-0.5 bg-white border border-stone-100 rounded text-[9px] font-black text-[#FF9933]">{init}</span>)}</div>
+                                                <div className="font-black text-stone-800 text-lg group-hover:text-[#FF9933]">{r.rashi.split(' ')[0]}</div>
+                                                <div className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">{r.zodiac}</div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TIMELINE */}
+                        {activeTab === 'timeline' && (
+                            <div className="bg-white rounded-[2.5rem] p-8 shadow-2xl border border-orange-50 animate-in fade-in duration-500">
+                                <h2 className="text-3xl font-black text-[#FF9933] mb-12 flex items-center gap-3"><Icon name="clock" /> Journey of Time</h2>
+                                <div className="relative border-l-4 border-[#FF9933]/20 ml-6 md:ml-10 space-y-16">
+                                    {[
+                                        { t: "Satya Yuga", a: "Golden Age", d: "Era of 100% Truth and Purity.", c: "bg-yellow-400" },
+                                        { t: "Treta Yuga", a: "Silver Age", d: "The era of Lord Rama and Ramayana.", c: "bg-orange-400" },
+                                        { t: "Dvapara Yuga", a: "Bronze Age", d: "The era of Lord Krishna and Mahabharata.", c: "bg-red-400" },
+                                        { t: "Kali Yuga", a: "Iron Age", d: "The current era of machines and spiritual quest.", c: "bg-stone-800" },
+                                    ].map((y, i) => (
+                                        <div key={i} className="relative pl-12 group">
+                                            <div className={`absolute left-[-14px] top-0 w-6 h-6 rounded-full border-4 border-white ${y.c} shadow-md group-hover:scale-125 transition-transform`}></div>
+                                            <div className="bg-stone-50 p-8 rounded-[2.5rem] group-hover:bg-white group-hover:shadow-xl transition-all border border-transparent group-hover:border-orange-50">
+                                                <div className="flex justify-between items-center mb-2"><h3 className="text-2xl font-black text-stone-800">{y.t}</h3><span className="text-[10px] font-black uppercase text-[#FF9933] tracking-[0.2em]">{y.a}</span></div>
+                                                <p className="text-sm text-stone-500 italic">"{y.d}"</p>
+                                            </div>
+                                        </div>
                                     ))}
                                 </div>
                             </div>
                         )}
 
-                        {activeTab === 'timeline' && (
-                             <div className="bg-white rounded-[2.5rem] p-8 shadow-xl border border-orange-100">
-                                <h2 className="text-3xl font-black text-[#FF9933] mb-8">Journey of Time</h2>
-                                <div className="space-y-8 border-l-4 border-orange-100 ml-4">
-                                    {["Satya Yuga", "Treta Yuga", "Dvapara Yuga", "Kali Yuga"].map((y, i) => (
-                                        <div key={i} className="pl-8 relative">
-                                            <div className="absolute left-[-12px] top-0 w-5 h-5 bg-[#FF9933] rounded-full border-4 border-white shadow"></div>
-                                            <div className="bg-stone-50 p-6 rounded-3xl">
-                                                <h3 className="font-black text-xl">{y}</h3>
-                                                <p className="text-sm text-stone-400">The cycle of cosmic time.</p>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                             </div>
-                        )}
-
+                        {/* LEARN HUB */}
                         {activeTab === 'alphabet' && (
-                            <div className="space-y-8 pb-10">
-                                <div className="bg-white rounded-[2.5rem] p-8 shadow-xl">
-                                    <h2 className="text-3xl font-black text-[#FF9933] mb-6">Swar (Vowels)</h2>
-                                    <div className="grid grid-cols-4 md:grid-cols-7 gap-3">
+                            <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-16">
+                                <div className="bg-white rounded-[3rem] p-8 md:p-12 shadow-2xl border border-orange-50">
+                                    <h2 className="text-3xl font-black text-[#FF9933] mb-8 flex items-center gap-3"><Icon name="book" /> Swar (Vowels)</h2>
+                                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-4">
                                         {swar.map((s, i) => (
-                                            <div key={i} className="bg-stone-50 p-4 rounded-2xl text-center">
-                                                <div className="text-3xl font-black">{s.h}</div>
-                                                <div className="text-[10px] font-bold text-orange-400 uppercase">{s.p}</div>
+                                            <div key={i} className="flex flex-col items-center p-6 bg-stone-50 rounded-[2rem] hover:bg-[#FF9933] hover:text-white transition-all group">
+                                                <span className="text-4xl font-black mb-2 group-hover:scale-110 transition-transform">{s.h}</span>
+                                                <span className="text-[10px] font-bold uppercase tracking-tighter">/{s.p}/</span>
                                             </div>
                                         ))}
                                     </div>
                                 </div>
-                                <div className="bg-white rounded-[2.5rem] p-8 shadow-xl">
-                                    <h2 className="text-3xl font-black text-[#FF9933] mb-6">Numbers 1-100</h2>
-                                    <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
+
+                                <div className="bg-white rounded-[3rem] p-8 md:p-12 shadow-2xl border border-orange-50">
+                                    <h2 className="text-3xl font-black text-stone-800 mb-10">Vyanjan (Consonants)</h2>
+                                    <div className="space-y-8">
+                                        {vyanjanRows.map((group, gi) => (
+                                            <div key={gi}><h3 className="text-[10px] font-black text-stone-400 uppercase tracking-[0.3em] mb-4">{group.label}</h3><div className="grid grid-cols-5 md:grid-cols-10 gap-3">{group.chars.map((c, ci) => (<div key={ci} className="aspect-square flex items-center justify-center text-3xl font-black text-stone-700 bg-stone-50 rounded-2xl hover:bg-[#FF9933] hover:text-white transition-all shadow-sm">{c}</div>))}</div></div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="bg-[#1A1A1A] rounded-[3rem] p-8 md:p-12 shadow-2xl text-white">
+                                    <h2 className="text-3xl font-black text-orange-400 mb-10">Matras (Marks)</h2>
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                                        {matras.map((m, i) => (
+                                            <div key={i} className="p-8 rounded-[2rem] bg-white/5 border border-white/10 flex flex-col items-center text-center group hover:bg-white/10 transition-all">
+                                                <span className="text-5xl font-black text-orange-400 mb-4 group-hover:scale-125 transition-transform">{m.m}</span>
+                                                <h4 className="text-[10px] font-black uppercase tracking-widest text-white/40 mb-2">{m.n}</h4>
+                                                <div className="px-4 py-2 bg-white/10 rounded-xl font-black text-white/90">{m.ex}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="bg-white rounded-[3rem] p-8 md:p-12 shadow-2xl border border-orange-50">
+                                    <h2 className="text-3xl font-black text-[#FF9933] mb-10">Numbers 1-100</h2>
+                                    <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2">
                                         {Array.from({length: 100}, (_, i) => i + 1).map(n => (
-                                            <div key={n} className="bg-stone-50 p-2 rounded-xl text-center border border-stone-100">
-                                                <div className="text-sm font-black text-[#FF9933]">{getDevanagariNum(n)}</div>
-                                                <div className="text-[8px] font-bold text-stone-300">{n}</div>
+                                            <div key={n} className="aspect-square flex flex-col items-center justify-center p-1 bg-stone-50 rounded-2xl hover:border-[#FF9933] border border-transparent transition-all group">
+                                                <span className="text-lg font-black text-stone-800 group-hover:text-[#FF9933]">{getDevanagariNum(n)}</span>
+                                                <span className="text-[8px] font-black text-stone-400">{n}</span>
                                             </div>
                                         ))}
                                     </div>
@@ -205,27 +264,56 @@
                         )}
                     </main>
 
+                    {/* RASHI MODAL */}
                     {selectedRashi && (
-                        <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4" onClick={() => setSelectedRashi(null)}>
-                            <div className="bg-white p-10 rounded-[3rem] w-full max-w-sm text-center" onClick={e => e.stopPropagation()}>
-                                <h2 className="text-4xl font-black text-[#FF9933] mb-2">{selectedRashi.rashi}</h2>
-                                <p className="text-stone-400 uppercase font-black tracking-widest text-[10px] mb-6">{selectedRashi.zodiac}</p>
-                                <div className="flex flex-wrap justify-center gap-2 mb-8">
-                                    {selectedRashi.traits.map(t => <span className="bg-orange-50 px-4 py-2 rounded-full text-xs font-bold text-orange-500">✨ {t}</span>)}
+                        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900/90 backdrop-blur-md animate-in fade-in duration-300">
+                            <div className="bg-white w-full max-w-sm rounded-[3.5rem] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
+                                <div className="bg-[#FF9933] p-12 text-center text-white relative">
+                                    <button onClick={() => setSelectedRashi(null)} className="absolute right-8 top-8 bg-white/20 hover:bg-white/40 p-2 rounded-full transition-colors">✕</button>
+                                    <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-6 border-4 border-white/30 rotate-12"><Icon name="stars" size={40} /></div>
+                                    <h2 className="text-4xl font-black mb-1">{selectedRashi.rashi.split(' ')[0]}</h2>
+                                    <p className="opacity-70 uppercase tracking-[0.4em] text-[10px] font-black">{selectedRashi.zodiac}</p>
                                 </div>
-                                <button onClick={() => setSelectedRashi(null)} className="w-full py-4 bg-stone-900 text-white rounded-2xl font-black">Close</button>
+                                <div className="p-12 space-y-10 text-center">
+                                    <div className="flex flex-wrap justify-center gap-2">
+                                        {selectedRashi.traits.map(t => <span key={t} className="bg-orange-50 text-[#FF9933] px-5 py-2.5 rounded-2xl text-xs font-black border border-orange-100">✨ {t}</span>)}
+                                    </div>
+                                    <button onClick={() => setSelectedRashi(null)} className="w-full py-5 bg-stone-900 text-white text-sm font-black rounded-[2rem]">Close</button>
+                                </div>
                             </div>
                         </div>
                     )}
 
-                    <nav className="fixed lg:hidden bottom-0 left-0 right-0 bg-white border-t p-4 flex justify-around items-center z-[80] rounded-t-[2.5rem] shadow-2xl">
-                        {['calendar', 'festivals', 'zodiac', 'timeline', 'alphabet'].map(t => (
-                            <button key={t} onClick={() => setActiveTab(t)} className={`flex flex-col items-center ${activeTab === t ? 'text-[#FF9933]' : 'text-stone-300'}`}>
-                                <Icon name={t === 'calendar' ? 'calendar' : t === 'festivals' ? 'award' : t === 'zodiac' ? 'star' : t === 'timeline' ? 'clock' : 'book'} size={20} />
-                                <span className="text-[8px] font-black uppercase mt-1">{t}</span>
+                    {/* LOGIC MODAL */}
+                    {showLogicModal && (
+                        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900/90 backdrop-blur-md">
+                            <div className="bg-white w-full max-w-sm rounded-[3rem] p-10 shadow-2xl">
+                                <h2 className="text-3xl font-black text-[#FF9933] mb-6">Tithi Logic</h2>
+                                <p className="text-sm text-stone-500 font-medium leading-relaxed mb-6">Because the Hindu calendar follows the Moon while the English calendar follows the Sun, festival dates "move" in English terms but stay exactly the same on the Lunar Moon Phase (Tithi)!</p>
+                                <button onClick={() => setShowLogicModal(false)} className="w-full py-5 bg-[#FF9933] text-white font-black rounded-2xl">Understood!</button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MOBILE NAV */}
+                    <nav className="fixed lg:hidden bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-stone-100 p-4 flex justify-around items-center z-[80] rounded-t-[3rem] shadow-2xl">
+                        {[
+                            { id: 'calendar', icon: 'calendar', l: 'Bridge' },
+                            { id: 'festivals', icon: 'award', l: 'Dates' },
+                            { id: 'zodiac', icon: 'stars', l: 'Rashi' },
+                            { id: 'timeline', icon: 'clock', l: 'Yugas' },
+                            { id: 'alphabet', icon: 'book', l: 'Learn' },
+                        ].map(item => (
+                            <button key={item.id} onClick={() => setActiveTab(item.id)} className={`flex flex-col items-center gap-1.5 transition-all ${activeTab === item.id ? 'text-[#FF9933] scale-110' : 'text-stone-300'}`}>
+                                <Icon name={item.icon} size={24} />
+                                <span className="text-[9px] font-black uppercase tracking-tighter">{item.l}</span>
                             </button>
                         ))}
                     </nav>
+
+                    <footer className="text-center py-20 opacity-20">
+                        <p className="text-[10px] font-black uppercase tracking-[0.5em]">For Hindu • Niel Guru • 2026</p>
+                    </footer>
                 </div>
             );
         };
